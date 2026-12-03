@@ -1,7 +1,7 @@
 # StochasticHexBug
 Phys 2210 Lab: Hexbugs spreading between two chambers, compared to the Ehrenfest urn model.
 
-## Setup
+##  Setup
 ```
 sh setup.sh                  # once: makes .venv with the packages in requirements.txt
 source .venv/bin/activate    # every new terminal
