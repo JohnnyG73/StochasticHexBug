@@ -9,7 +9,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from urn import RESULTS, DT, load_logs, count_k, pooled_fraction
 
-rng = np.random.default_rng()
+rng = np.random.default_rng(1)  # fixed seed so results repeat
 
 
 def simulate_run(N, k, run_time):
@@ -59,13 +59,18 @@ plt.savefig(RESULTS / "monte_carlo.png")
 
 # Paths: 50 fake experiments (all runs pooled) for 130 s, real data in black
 plt.figure()
-for _ in range(50):
+for i in range(50):
     fake_logs = [(N, simulate_run(N, k_all, 130)) for N, log in logs]
     fraction = pooled_fraction(fake_logs, 130)
-    plt.plot(np.arange(len(fraction)) * DT, fraction, lw=0.1)
+    plt.plot(np.arange(len(fraction)) * DT, fraction, color="tab:blue", lw=0.4, alpha=0.4,
+             label="50 simulated ideal-gas experiments" if i == 0 else None)
 
 fraction = pooled_fraction(logs, min(log["time"].iloc[-1] for N, log in logs))
-plt.plot(np.arange(len(fraction)) * DT, fraction, "k", lw=2)
+plt.plot(np.arange(len(fraction)) * DT, fraction, "k", lw=2, label="real data, all 18 runs pooled")
 plt.xlabel("time since release (s)")
 plt.ylabel("fraction of all bugs on the left")
-plt.savefig(RESULTS / "monte_carlo_paths.png")
+leg = plt.legend(loc="upper right")
+for line in leg.get_lines():  # thicker, solid samples in the legend only
+    line.set_linewidth(2)
+    line.set_alpha(1)
+plt.savefig(RESULTS / "monte_carlo_paths.png", dpi=200)
